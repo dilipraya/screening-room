@@ -6,53 +6,23 @@
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src blob: data:; frame-src 'self' blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
-<title>Private screening</title>
+<title>Wedding walkthrough</title>
 <style>
-*{box-sizing:border-box}html{color-scheme:dark}body{background:#1b0b10;color:#fff7ea;font:16px/1.5 system-ui,sans-serif;margin:0}button{cursor:pointer;color:inherit;font:inherit;border:0;background:none}button:focus-visible{outline:3px solid #f9cb91;outline-offset:4px}
-[hidden]{display:none!important}main{display:grid;align-content:center;min-height:100vh;min-height:100svh;padding:6vw}
-#cover,#poster,main:after,#player,video,iframe{position:fixed;inset:0;height:100%;width:100%;border:none}
-#poster{object-fit:cover;object-position:65% center;z-index:-2}main:after{content:"";z-index:-1;background:linear-gradient(90deg,#160409ea,#210b10a8 30%,#18060c18 60%),linear-gradient(0deg,#1a071155,transparent 40%)}
-#intro{max-width:48vw}
-#pre{color:#ffd9a4;text-transform:uppercase;letter-spacing:.19em;font-size:.8rem}
-h1{font:normal clamp(3.6rem,7.5vw,10rem)/1.1 Georgia,serif;letter-spacing:-.055em;margin:19px 0 13px}em{font-size:.75em;color:#f1c488}
-#names{font:normal clamp(1.35rem,2vw,2.25rem)/1.4 "Kohinoor Devanagari",sans-serif}
-#detail{margin:28px 0 36px;line-height:1.7;text-shadow:0 1px 8px #1b0b10}
-nav{display:flex;gap:14px;flex-wrap:wrap}
-nav button,#retry{border-radius:30px;display:inline-flex;gap:8px;align-items:center;padding:14px 23px;border:1px solid #fff4dc8c;font-weight:550;font-size:.95rem;background:#20091166;backdrop-filter:blur(10px)}
-#watch{background:#fff3da;color:#3e1018}button:hover{filter:brightness(1.15)}
-small{font-size:.83rem;font-weight:400;opacity:.8}
-#player{background:#080506;z-index:1}
-#back{position:fixed;z-index:3;top:max(12px,env(safe-area-inset-top));left:16px;background:#17060cbd;padding:8px 16px;border:1px solid #fff5e25c;border-radius:30px;font-size:.9rem}
-#screen.tour iframe{top:56px;height:calc(100% - 56px)}
-#status{max-width:30em;font-size:1.1rem}
-#loading{margin-top:16px;position:absolute}
-@media(max-width:760px),(max-aspect-ratio:4/5){
-main{align-content:end;padding:36vh 6vw 7svh}#poster{height:63%;object-position:78% 50%}
-main:after{background:linear-gradient(0deg,#19090e 5%,#1b0b10 37%,#1b0b1080 50%,transparent 72%)}
-#intro{max-width:none}h1{font-size:12vw;margin:11px 0 7px}#pre{font-size:.73rem}
-#detail{font-size:.94rem;margin:16px 0 25px}nav{gap:9px}nav button{padding:12px 16px;font-size:.88rem}
-#loading{margin-top:10px;font-size:14px}}
-@media(max-width:370px){nav button{padding:10px 13px}small{display:none}}
+*{box-sizing:border-box}html{color-scheme:dark}
+body{background:#1b0b10;color:#fff7ea;font:16px/1.5 system-ui,sans-serif;margin:0}
+main{height:100vh;height:100dvh;display:grid;place-content:center;text-align:center;padding:24px;background:radial-gradient(ellipse at center,#401a22,transparent 70%)}
+p{max-width:32em}
+progress{accent-color:#f2cf97;justify-self:center;height:5px;width:min(220px,75vw)}
+button{justify-self:center;cursor:pointer;font:inherit;background:#fff3da;color:#3e1018;border:0;border-radius:30px;padding:12px 22px}
+iframe{position:fixed;inset:0;height:100%;width:100%;border:0;background:#1b0b10}
 </style></head>
 <body>
-<main id="page">
- <div id="intro" hidden>
- <img id="poster" alt="">
- <div id="pre">Wedding concept film</div><h1></h1>
- <div id="names" lang="ne"></div>
- <div id="detail"></div>
- <nav><button id="watch"><svg width="15" height="16" viewBox="0 0 15 16" aria-hidden="true"><path d="M2 1l12 7-12 7z" fill="currentColor"/></svg>Play film <small>0:48</small></button><button id="tour">Interactive tour</button></nav>
- <div id="loading" role="status"></div>
- </div>
- <section><p id="status" role="status">Opening your link…</p><button id="retry" hidden>Try again</button></section>
-</main>
-<section id="player" hidden><button id="back">Close</button><div id="screen"></div></section>
-<noscript>Enable JavaScript to open this link.</noscript>
+<main><p id="status" role="status">Opening the walkthrough…</p><progress aria-label="Loading walkthrough"></progress><button id="retry" hidden>Try again</button>
+<noscript>Enable JavaScript to view the walkthrough.</noscript></main>
 <script>
 'use strict';
-const el=id=>document.getElementById(id);
-let key,info,pending=false;
-const loaded={};
+const statusLine=document.getElementById('status'),bar=document.querySelector('progress');
+let key;
 async function unlock(name){
  const response=await fetch('./'+name,{cache:'no-cache'});
  if(!response.ok)throw new Error('File unavailable');
@@ -60,61 +30,34 @@ async function unlock(name){
  return crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},key,bytes.slice(12));
 }
 async function start(){
- if(!/^#[\w-]{22}$/.test(location.hash)){
-  el('status').textContent='This screening needs the complete link. Please open the original link, including everything after the #.';return;
+ if(!/^#[A-Za-z0-9_-]{22}$/.test(location.hash)){
+  statusLine.textContent='Please open the complete link, including everything after the #.';
+  bar.hidden=true;return;
  }
  try{
   const encoded=location.hash.slice(1).replaceAll('-','+').replaceAll('_','/')+'==';
   key=await crypto.subtle.importKey('raw',Uint8Array.from(atob(encoded),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt']);
-  info=JSON.parse(new TextDecoder().decode(await unlock('cover.bin')));
-  el('poster').src=info.photo;
-  const parts=info.title.split(' & '),amp=document.createElement('em');amp.textContent='&';
-  document.querySelector('h1').append(parts[0]+' ',amp,' '+parts[1]);
-  document.title=info.title+' · Wedding film';
-  el('names').textContent=info.local;
-  el('detail').append(info.date,document.createElement('br'),info.place);
-  el('status').hidden=true;el('intro').hidden=false;
- }catch(e){
-  el('status').textContent='Unable to open this screening. Check that the link is complete and open it in Safari or Chrome.';el('retry').hidden=false;
+  const info=JSON.parse(new TextDecoder().decode(await unlock('cover.bin')));
+  document.title=info.title+' · Wedding walkthrough';
+  bar.max=info.tour.length+1;bar.value=1;
+  const parts=await Promise.all(info.tour.map(async name=>{
+   const bytes=await unlock(name);bar.value++;return bytes;
+  }));
+  const stream=new Blob(parts).stream().pipeThrough(new DecompressionStream('gzip'));
+  const frame=document.createElement('iframe');
+  frame.title='Interactive wedding walkthrough';
+  frame.allowFullscreen=true;
+  frame.srcdoc=await new Response(stream).text();
+  frame.onload=()=>frame.focus();
+  document.body.replaceChildren(frame);
+ }catch{
+  bar.hidden=true;
+  statusLine.textContent='Unable to load the walkthrough. Check that the link is complete and try again in Safari or Chrome.';
+  document.getElementById('retry').hidden=false;
  }
 }
-async function openMode(mode){
- if(pending)return;
- pending=true;
- const film=mode==='movie';
- el('loading').textContent=film?'Loading the film…':'Loading the interactive tour…';
- try{
-  if(!loaded[mode]){
-   const pieces=await Promise.all(info[mode].map(unlock));
-   let blob;
-   if(film)blob=new Blob(pieces,{type:'video/mp4'});
-   else{
-    const stream=new Blob(pieces).stream().pipeThrough(new DecompressionStream('gzip'));
-    loaded[mode]=await new Response(stream).text();
-   }
-   if(film)loaded[mode]=URL.createObjectURL(blob);
-  }
-  const item=document.createElement(film?'video':'iframe');
-  if(film){item.controls=true;item.playsInline=true;item.poster=info.photo}
-  else{item.allowFullscreen=true;item.title='Interactive wedding tour'}
-  el('screen').className=mode;
-  if(film)item.src=loaded[mode];else item.srcdoc=loaded[mode];
-  el('screen').replaceChildren(item);el('page').hidden=true;el('player').hidden=false;
-  el('back').focus();
-  if(film)item.play().catch(()=>{item.controls=true});
-  el('loading').textContent='';
- }catch(e){el('loading').textContent='Please retry in a current version of Safari or Chrome.'}
- finally{pending=false}
-}
-function closePlayer(){
- if(el('player').hidden)return;
- el('screen').replaceChildren();el('player').hidden=true;el('page').hidden=false;
- el(el('screen').className==='movie'?'watch':'tour').focus();
-}
-el('back').onclick=closePlayer;el('watch').onclick=()=>openMode('movie');el('tour').onclick=()=>openMode('tour');
-el('retry').onclick=()=>location.reload();
+document.getElementById('retry').onclick=()=>location.reload();
 window.addEventListener('hashchange',()=>location.reload());
-window.addEventListener('keydown',e=>{if(e.key==='Escape')closePlayer()});
 start();
 </script>
 </body></html>
