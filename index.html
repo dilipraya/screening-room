@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#1a0c11">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src blob: data:; frame-src blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src blob: data:; frame-src 'self' blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Private screening</title>
 <style>
 *{box-sizing:border-box}html{color-scheme:dark}body{background:#1b0b10;color:#fff7ea;font:16px/1.5 system-ui,sans-serif;margin:0}button{cursor:pointer;color:inherit;font:inherit;border:0;background:none}button:focus-visible{outline:3px solid #f9cb91;outline-offset:4px}
@@ -90,14 +90,15 @@ async function openMode(mode){
    if(film)blob=new Blob(pieces,{type:'video/mp4'});
    else{
     const stream=new Blob(pieces).stream().pipeThrough(new DecompressionStream('gzip'));
-    blob=new Blob([await new Response(stream).arrayBuffer()],{type:'text/html;charset=utf-8'});
+    loaded[mode]=await new Response(stream).text();
    }
-   loaded[mode]=URL.createObjectURL(blob);
+   if(film)loaded[mode]=URL.createObjectURL(blob);
   }
   const item=document.createElement(film?'video':'iframe');
   if(film){item.controls=true;item.playsInline=true;item.poster=info.photo}
   else{item.allowFullscreen=true;item.title='Interactive wedding tour'}
-  el('screen').className=mode;item.src=loaded[mode];
+  el('screen').className=mode;
+  if(film)item.src=loaded[mode];else item.srcdoc=loaded[mode];
   el('screen').replaceChildren(item);el('page').hidden=true;el('player').hidden=false;
   el('back').focus();
   if(film)item.play().catch(()=>{item.controls=true});
